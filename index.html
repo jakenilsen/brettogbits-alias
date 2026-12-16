@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brett &amp; Bits - alias</title>
+<meta name="claude:search" content="Et Alias-lignende partyspill med brettspillnavn. Trykk start for å få et tilfeldig brettspillnavn på et stort kort, forklar det, og trykk Riktig eller Pass. Tellere viser antall riktige, passet og navn gått gjennom, og ingen navn kommer igjen. En nedtelling på ett minutt stopper runden. Oransje og brunt kortspill-design.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700;900&family=Silkscreen:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FBB14E,#553016);--on:light-dark(#553016,#FBB14E);--card:light-dark(#FFF7E8,#FFCB68);--ink:#553016;--sh:light-dark(#553016,#2E180A);--btn:light-dark(#553016,#FBB14E);--btnt:light-dark(#FFCB68,#553016);--soft:light-dark(rgba(85,48,22,.12),rgba(0,0,0,.22));--ok:#2f8a3e;--pass:#E8442E}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--on);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+button{font:900 19px Rubik,sans-serif;border:0;border-radius:16px;min-height:56px;padding:0 24px;cursor:pointer;box-shadow:0 5px 0 var(--sh)}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--sh)}
+button:focus-visible{outline:3px solid var(--on);outline-offset:4px}
+.px{font-family:Silkscreen,monospace;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:720px;width:100%;margin:0 auto;padding:24px 16px 8px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font:900 clamp(28px,6vw,42px)/1.05 Rubik,sans-serif;margin:0;text-shadow:3px 3px 0 light-dark(#FFCB68,#2E180A)}
+h1 .px{font-size:.85em}
+h1 small{display:inline-block;font-size:.6em;margin-left:.3em;padding:2px 12px;border-radius:10px;background:var(--on);color:var(--bg);text-shadow:none;vertical-align:middle}
+#src{font-size:14px;margin:0}
+</style>
+<header>
+  <h1>Brett &amp; <span class="px">Bits</span> <small>alias</small></h1>
+  <p id="src" class="px"></p>
+</header>
+
+<style>
+main{flex:1;max-width:720px;width:100%;margin:0 auto;padding:8px 16px 32px;display:flex;flex-direction:column;gap:20px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--soft);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font:900 clamp(30px,8vw,44px)/1 Rubik,sans-serif}
+.stat small{font-size:14px;font-weight:700}
+.timer{position:relative;height:52px;border-radius:99px;background:var(--soft);overflow:hidden;display:flex;align-items:center;justify-content:center}
+#bar{position:absolute;inset:0 auto 0 0;width:100%;background:var(--on);transition:width .25s linear}
+#secs{position:relative;font:700 22px Silkscreen,monospace;background:var(--card);color:var(--ink);padding:2px 16px;border-radius:99px}
+.timer.low #bar{background:var(--pass)}
+.card{background:var(--card);color:var(--ink);border:4px solid var(--sh);border-radius:26px;min-height:clamp(240px,42vh,360px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 20px;box-shadow:8px 10px 0 var(--sh);transform:rotate(-1deg)}
+.card.flip{animation:pop .3s ease}
+@keyframes pop{0%{transform:rotate(-1deg) scale(.92);opacity:.3}100%{transform:rotate(-1deg) scale(1);opacity:1}}
+#hint{font-size:15px;margin:0 0 10px;opacity:.75}
+#word{font:900 clamp(30px,7vw,54px)/1.1 Rubik,sans-serif;margin:0;overflow-wrap:break-word;max-width:100%}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+#ok{background:var(--ok);color:#fff}
+#pass{background:var(--pass);color:#fff}
+#start{background:var(--btn);color:var(--btnt);width:100%;font-size:22px;min-height:64px}
+#reset{background:var(--soft);color:var(--on);font-size:16px;min-height:48px;box-shadow:none}
+[hidden]{display:none!important}
+#log{background:var(--soft);border-radius:16px;padding:14px 16px}
+#log h2{font:900 18px Rubik,sans-serif;margin:0 0 8px}
+#log ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+#log li{font-size:14px;padding:4px 10px;border-radius:99px;color:#fff}
+#log li.ok{background:var(--ok)}#log li.p{background:var(--pass)}
+</style>
+<main>
+  <div class="stats">
+    <div class="stat"><b id="n-ok">0</b><small>Riktige</small></div>
+    <div class="stat"><b id="n-pass">0</b><small>Passet</small></div>
+    <div class="stat"><b id="n-seen">0</b><small id="seen-l">Gått gjennom</small></div>
+  </div>
+
+  <div class="timer" id="timer"><div id="bar"></div><b id="secs">1:00</b></div>
+
+  <div class="card" id="card">
+    <p id="hint" class="px">Klar?</p>
+    <p id="word">Trykk «Start spillet»</p>
+  </div>
+
+  <button id="start">Start spillet</button>
+  <div class="row" id="play" hidden>
+    <button id="pass">Pass</button>
+    <button id="ok">Riktig</button>
+  </div>
+  <button id="reset" hidden>Nytt spill</button>
+
+  <section id="log" hidden>
+    <h2>Denne runden</h2>
+    <ul id="list"></ul>
+  </section>
+</main>
+
+<script>
+{
+const games=["Jaipur","0-100","7 Wonders","Alias","Ark Nova","Betrayal at the House on the Hill","Bezzerwizzer","Brass: Birmingham","Cards Against Humanity","Catan Explorers and Pirates","Catan Original","Catan Seafarers","Codenames","Dam","Den Forsvunnne Diamanten","Dominion","DUNE: Imperium","Dungeons & Dragons","Exploding Kittens","Fire på rad","Forræder","Gjett hvem","Harmonies","Harry Potter: Hogwarts Battle - Defence Against the Dark Arts","Hitster","Hitster Bingo","Kinasjakk","Kortskalle","Ligretto","Lost Ruins of Arnak","Ludo","Maxi Yatzy","Medici","Monopol Banking","Monopol Classic","Not Enough Mana","One Night Ultimate Werewolf","Power Grid","Puerto Rico","Risk Classic","Ryktet går","Secret Hitler","SETI","Sjakk","Sky Team","Splendor","Stigespill","Superclub","Superclub Rivals","Terraforming Mars","The Forbidden Island","Ticket to Ride: Europe","Ticket to Ride: Rails and sails","Ticket to Ride: Storbritannia","UNO","Vil du bli millionær?","Wingspan","Yatzy","7 Wonders Duel","Geni","Kryptert","Lotto","Mikado","Millionær","Twister","Terraforming Mars: Ares Expedition","Heat: Pedal to the medal","Throw throw Burrito","Star Wars: The Deckbuilding Game","Everdell","The Castles of Burgundy","Ark Nova: Marine world expansion","Flip 7","Coffee Rush","Terravista","Popcorn","Minikin City","Night at the zoo","President Maker","Space Base"];
+
+const $=id=>document.getElementById(id);
+const TIME=60;
+let deck=[],cur=null,ok=0,pass=0,seen=0,left=TIME,tick=null;
+$('src').textContent=games.length+' spill i bunken';
+
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function drawTimer(){$('secs').textContent=left>0?fmt(left):'Tiden er ute!';$('bar').style.width=(left/TIME*100)+'%';$('timer').classList.toggle('low',left<=10)}
+function stopTimer(){clearInterval(tick);tick=null}
+function timeUp(){stopTimer();cur=null;$('hint').textContent='Tiden er ute!';$('word').textContent=ok+' riktige · '+pass+' pass';$('play').hidden=true;$('reset').hidden=false}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function upd(){$('n-ok').textContent=ok;$('n-pass').textContent=pass;$('n-seen').textContent=seen;$('seen-l').textContent='Gått gjennom av '+games.length}
+function show(){
+  const c=$('card');c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip');
+  if(!deck.length){stopTimer();cur=null;$('hint').textContent='Ferdig!';$('word').textContent=ok+' riktige av '+seen;$('play').hidden=true;$('reset').hidden=false;return}
+  cur=deck.pop();$('hint').textContent='Forklar:';$('word').textContent=cur;
+}
+function log(cls){const li=document.createElement('li');li.className=cls;li.textContent=cur;$('list').prepend(li);$('log').hidden=false}
+function answer(isOk){if(!cur||left<=0)return;isOk?ok++:pass++;seen++;log(isOk?'ok':'p');upd();show()}
+function start(){
+  deck=shuffle(games.slice());ok=pass=seen=0;$('list').innerHTML='';$('log').hidden=true;upd();
+  $('start').hidden=true;$('reset').hidden=false;$('play').hidden=false;show();
+  stopTimer();left=TIME;drawTimer();const end=Date.now()+TIME*1000;
+  tick=setInterval(()=>{left=Math.max(0,Math.ceil((end-Date.now())/1000));drawTimer();if(left<=0)timeUp()},250);
+}
+
+$('start').addEventListener('click',start);
+$('reset').addEventListener('click',start);
+$('ok').addEventListener('click',()=>answer(true));
+$('pass').addEventListener('click',()=>answer(false));
+document.addEventListener('keydown',e=>{if($('play').hidden)return;if(e.key==='ArrowRight'||e.key==='Enter')answer(true);if(e.key==='ArrowLeft')answer(false)});
+upd();drawTimer();
+}
+</script>
+</body>
+</html>
